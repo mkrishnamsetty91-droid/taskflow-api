@@ -7,6 +7,25 @@
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
+## North star (Day 30)
+A stranger can open the GitHub repo, see a green CI badge, hit a public `/health` on Azure, run the whole stack with `docker compose up`, and the learner can explain every layer and test choice in a 2-minute walkthrough.
+
+## Weekly milestones (demo every Friday)
+| Week | Friday demo |
+|---|---|
+| 1 | Package installs with `pip install -e ".[dev]"`; domain model with 10+ passing unit tests; one PR merged |
+| 2 | Users CRUD in `/docs` with 201/404/409/422, all covered by API tests |
+| 3 | Same tests pass on MySQL; Alembic migration; tasks filtered by status |
+| 4 | Comments and activity in MongoDB; integration tests against both real DBs |
+| 5 | `docker compose up` runs everything; JSON logs with request IDs; pre-commit green |
+| 6 | CI green on PRs; app live on Azure; merge deploys; walkthrough written |
+
+## Pace rules (checked every Friday)
+- **Green** (all days done, learner answers the "why" questions without help): pull the next day forward or take one Bonus SDET item. Week 1 is light for someone who knows Python, so it can compress to 3 or 4 days.
+- **Yellow** (one day slipped): carry it into the next week; no new scope.
+- **Red** (two or more days behind, or the "why" answers are shaky): slow down, cut scope (for example, Bicep for the Container App only, not the databases) and note the cut in the Day log.
+- Holidays (Dec 24 to Jan 1) are not counted as plan days. Skipped days shift the plan; they do not pile up.
+
 ## Day log
 | Day | Date | Done | Notes |
 |---|---|---|---|
