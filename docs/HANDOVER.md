@@ -34,13 +34,12 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Repo name: keep `taskflow-api` (current) or rename to `taskflow-api-sdet` (the original plan name).
 - Reminder: a daily scheduled reminder is set for weekdays at 9:00 AM ET, push notification. It runs in the cloud and cannot see the learner's files.
 
-## 7. Files to read, in order
-1. `CLAUDE.md`: rules for agents
-2. `PLAN.md`: plan and status
-3. `docs/LEARNING_GOALS.md` and `docs/PRODUCTION_GOALS.md`: what "done" means
-4. `docs/ARCHITECTURE.md`: layers and data model
-5. `docs/TEST_STRATEGY.md`: test layers
-6. `docs/tracker.csv`: daily status
+## 7. Reference files (open only when the task needs them)
+- `PLAN.md`: plan and status
+- `docs/LEARNING_GOALS.md` and `docs/PRODUCTION_GOALS.md`: what "done" means
+- `docs/ARCHITECTURE.md`: layers and data model
+- `docs/TEST_STRATEGY.md`: test layers
+- `docs/tracker.csv`: daily status
 
 ## 8. Commands
 ```powershell

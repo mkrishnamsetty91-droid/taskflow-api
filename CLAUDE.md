@@ -1,9 +1,9 @@
 # CLAUDE.md: instructions for AI agents working in this repo
 
-Read these in order before doing anything:
-1. docs/HANDOVER.md (current state and next action)
-2. PLAN.md (30-day plan, checkboxes, day log)
-3. docs/LEARNING_GOALS.md and docs/PRODUCTION_GOALS.md (what "done" means)
+At the start of a session, read only docs/HANDOVER.md (current day, state and next action).
+Open other docs only when the task needs them, and only the section you need:
+- PLAN.md: 30-day plan, checkboxes, day log, backlog
+- docs/LEARNING_GOALS.md and docs/PRODUCTION_GOALS.md: what "done" means
 
 ## Who the learner is
 - Knows basic Python, MySQL, MongoDB and CRUD. Learning FastAPI, testing, Docker, CI/CD and Azure.
@@ -24,7 +24,7 @@ Read these in order before doing anything:
 - Use clear commit messages (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 
 ## Daily workflow
-- At the start of a session, confirm the current day in PLAN.md.
+- At the start of a session, confirm the current day from docs/HANDOVER.md.
 - At the end, tick the finished checkboxes, add a line to the Day log in PLAN.md, and update docs/tracker.csv.
 - Git: the learner pushes to GitHub. Agents may commit locally when asked. Do not push unless the learner asks, and the sandbox may block it anyway.
 
@@ -32,3 +32,4 @@ Read these in order before doing anything:
 - `.claude/skills/taskflow-daily-session`: start and end a study day.
 - `.claude/skills/taskflow-code-review`: review a diff for production issues.
 - `.claude/skills/taskflow-write-tests`: write pytest tests in this project's style.
+- `.claude/skills/taskflow-checkpoint`: save progress to docs/HANDOVER.md. A Stop hook (`.claude/hooks/checkpoint_reminder.py`) asks for one when a session has run 2+ hours since the last save.
