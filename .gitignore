@@ -22,3 +22,6 @@ htmlcov/
 # PyCharm / IDE
 .idea/
 *.iml
+
+# Local agent settings (per machine)
+.claude/settings.local.json

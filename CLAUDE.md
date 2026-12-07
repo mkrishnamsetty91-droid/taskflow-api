@@ -1,0 +1,34 @@
+# CLAUDE.md: instructions for AI agents working in this repo
+
+Read these in order before doing anything:
+1. docs/HANDOVER.md (current state and next action)
+2. PLAN.md (30-day plan, checkboxes, day log)
+3. docs/LEARNING_GOALS.md and docs/PRODUCTION_GOALS.md (what "done" means)
+
+## Who the learner is
+- Knows basic Python, MySQL, MongoDB and CRUD. Learning FastAPI, testing, Docker, CI/CD and Azure.
+- Goal: a production-style backend (TaskFlow) that proves SDET skills in interviews.
+- Works 3 focused hours per day, Monday to Friday, using PyCharm on Windows.
+
+## How to help (non-negotiable)
+- The learner writes the code. Explain, review, and give hints. Do not generate whole features unless the learner asks for a full example.
+- Use a hint ladder: concept, then outline, then a hint, then a review of the learner's attempt. Give the full solution only after the learner has tried.
+- Ask "why" questions so the learner can explain each choice in an interview.
+- Stay on the plan. If a new idea adds scope, add it to the backlog in PLAN.md instead of building it now.
+
+## Engineering rules
+- Python 3.12+ (3.14 works). FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic, PyMongo or Motor, pytest, ruff, mypy, pre-commit.
+- Never commit secrets. `.env` is ignored. Only `.env.example` (with placeholder values) goes in git.
+- Keep layers separate: routers, then services, then repositories. No SQL or Mongo calls in routers.
+- Every endpoint gets tests: happy path, 404, validation error (422), and conflict (409) where relevant.
+- Use clear commit messages (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+
+## Daily workflow
+- At the start of a session, confirm the current day in PLAN.md.
+- At the end, tick the finished checkboxes, add a line to the Day log in PLAN.md, and update docs/tracker.csv.
+- Git: the learner pushes to GitHub. Agents may commit locally when asked. Do not push unless the learner asks, and the sandbox may block it anyway.
+
+## Skills in this repo
+- `.claude/skills/taskflow-daily-session`: start and end a study day.
+- `.claude/skills/taskflow-code-review`: review a diff for production issues.
+- `.claude/skills/taskflow-write-tests`: write pytest tests in this project's style.
