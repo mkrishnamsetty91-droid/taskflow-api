@@ -27,9 +27,11 @@ Open other docs only when the task needs them, and only the section you need:
 - At the start of a session, confirm the current day from docs/HANDOVER.md.
 - At the end, tick the finished checkboxes, add a line to the Day log in PLAN.md, and update docs/tracker.csv.
 - Git: the learner pushes to GitHub. Agents may commit locally when asked. Do not push unless the learner asks, and the sandbox may block it anyway.
+- Never commit or push directly to `main`. Work on a branch (`feat/...`, `fix/...`) and reach `main` only through a pull request. See `taskflow-git-workflow`; a PreToolUse hook (`.claude/hooks/protect_main.py`) blocks commits on `main` and pushes to `main`.
 
 ## Skills in this repo
 - `.claude/skills/taskflow-daily-session`: start and end a study day.
 - `.claude/skills/taskflow-code-review`: review a diff for production issues.
 - `.claude/skills/taskflow-write-tests`: write pytest tests in this project's style.
+- `.claude/skills/taskflow-git-workflow`: branch, commit, push and open a pull request; never commit to `main`.
 - `.claude/skills/taskflow-checkpoint`: save progress to docs/HANDOVER.md. A Stop hook (`.claude/hooks/checkpoint_reminder.py`) asks for one when a session has run 2+ hours since the last save.
