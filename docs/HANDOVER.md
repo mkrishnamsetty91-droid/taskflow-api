@@ -11,23 +11,21 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2026-12-07 23:11
-- Day 1 of 30.
-- Done this session:
-  - PR #1 (project setup) and PR #2 (branch-and-PR workflow skill + `protect_main.py` hook) merged to `main`.
-  - `gh` CLI installed and logged in (this shell may need the full path `C:\Program Files\GitHub CLI\gh.exe`).
-  - Branch `feat/day-01-health-endpoint` created; `pyproject.toml` (fastapi, uvicorn, dev: pytest, httpx2), `src/taskflow/`, `tests/` scaffolded; sample `main.py` deleted; `pip install -e ".[dev]"` works.
-  - Learner wrote `GET /health` in `src/taskflow/main.py` and `test_health_returns_ok` in `tests/test_health.py`; `pytest -v` shows 1 passed.
-- In progress (uncommitted, on `feat/day-01-health-endpoint`): last review fixes in both files:
-  return type hints (`-> dict[str, str]`, `-> None`), delete the TODO comment blocks, 2 blank lines before top-level defs.
-- Open "why" questions for the learner: plain `def` vs `async def`; risk of a shared module-level `TestClient`.
+Last checkpoint: 2026-12-08 13:50
+- Day 2 of 30 (in progress: kickoff, no code yet).
+- In progress: branch `docs/day-01-wrap-up` has uncommitted Day 1 wrap-up edits (PLAN.md, tracker.csv, this file); waiting for the learner's `docs:` commit message, then commit, push, PR.
+- Day 2 concept check asked (what `@dataclass` does; `frozen=True`; why domain classes separate from Pydantic/SQLAlchemy); waiting for answers.
+- Day 1 done: `pyproject.toml` (src layout), `src/taskflow/main.py` with `GET /health`, `tests/test_health.py` (1 passing), merged via PR #3.
+- Workflow: never commit to `main`; branch + PR (`taskflow-git-workflow` skill, `protect_main.py` hook). `gh` CLI installed and logged in.
+- PyCharm run config "TaskFlow API" runs uvicorn as a module (`taskflow.main:app --reload --app-dir src`).
+- Open "why" questions for the learner: plain `def` vs `async def`; risk of a shared module-level `TestClient`; where `/docs` gets required fields from.
+- Known gap: `docs/tracker.csv` goals for Days 2 to 6 do not match PLAN.md (tracker Day 6 = /health). PLAN.md is the source of truth.
 
 ## 4. Next action
-1. Learner applies the 3 review fixes in `src/taskflow/main.py` and `tests/test_health.py`, runs `pytest -v`, says "review".
-2. Agent re-reviews, then commits on the branch: `feat: scaffold TaskFlow API with health endpoint and first test`.
-3. Push the branch and open the PR with `gh pr create --base main` (template in the `taskflow-git-workflow` skill).
-4. Learner squash-merges on GitHub; then `git switch main`, `git pull --ff-only`, delete the branch.
-5. End of day: run `taskflow-daily-session` (tick Day 1 in PLAN.md, Day log, tracker.csv).
+1. Commit the wrap-up on `docs/day-01-wrap-up` with the learner's message, push, open the PR; learner merges.
+2. `git switch main` and `git pull --ff-only`, then `git switch -c feat/day-02-domain-models`.
+3. Day 2: review the learner's concept answers, agree on the file location (not yet in ARCHITECTURE.md), then the learner types `User`, `Project`, `Task`, `Comment` (type hints, `frozen=True`); hint ladder.
+4. Open a PR at the end of the day.
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
