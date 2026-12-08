@@ -10,19 +10,24 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Works 3 hours a day in PyCharm on Windows (PowerShell).
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
-## 3. Current state (as of Dec 7, 2026)
+## 3. Current state
+Last checkpoint: 2026-12-07 23:11
 - Day 1 of 30.
-- GitHub repo `mkrishnamsetty91-droid/taskflow-api` exists.
-- Local repo at `C:\Users\mkris\PycharmProjects\taskflow-api` has one commit (`4f6a39a`) with `.gitignore` and PyCharm's sample `main.py`.
-- **Not yet pushed to GitHub.** The learner pushes from their PC. Agents in the cloud sandbox cannot push.
-- No FastAPI code written yet.
+- Done this session:
+  - PR #1 (project setup) and PR #2 (branch-and-PR workflow skill + `protect_main.py` hook) merged to `main`.
+  - `gh` CLI installed and logged in (this shell may need the full path `C:\Program Files\GitHub CLI\gh.exe`).
+  - Branch `feat/day-01-health-endpoint` created; `pyproject.toml` (fastapi, uvicorn, dev: pytest, httpx2), `src/taskflow/`, `tests/` scaffolded; sample `main.py` deleted; `pip install -e ".[dev]"` works.
+  - Learner wrote `GET /health` in `src/taskflow/main.py` and `test_health_returns_ok` in `tests/test_health.py`; `pytest -v` shows 1 passed.
+- In progress (uncommitted, on `feat/day-01-health-endpoint`): last review fixes in both files:
+  return type hints (`-> dict[str, str]`, `-> None`), delete the TODO comment blocks, 2 blank lines before top-level defs.
+- Open "why" questions for the learner: plain `def` vs `async def`; risk of a shared module-level `TestClient`.
 
 ## 4. Next action
-1. Learner pushes the initial commit (`git push -u origin main`).
-2. Replace PyCharm's `main.py` with the `/health` app described in PLAN.md (Day 1).
-3. Add `pyproject.toml`, `src/taskflow/__init__.py`, and `tests/test_health.py`.
-4. Run `pytest -v` and confirm one test passes.
-5. Commit with `chore: scaffold TaskFlow API with health endpoint and first test`, push, and update PLAN.md.
+1. Learner applies the 3 review fixes in `src/taskflow/main.py` and `tests/test_health.py`, runs `pytest -v`, says "review".
+2. Agent re-reviews, then commits on the branch: `feat: scaffold TaskFlow API with health endpoint and first test`.
+3. Push the branch and open the PR with `gh pr create --base main` (template in the `taskflow-git-workflow` skill).
+4. Learner squash-merges on GitHub; then `git switch main`, `git pull --ff-only`, delete the branch.
+5. End of day: run `taskflow-daily-session` (tick Day 1 in PLAN.md, Day log, tracker.csv).
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
