@@ -1,5 +1,5 @@
 Day,Week,Phase,Goal,Deliverable,Daily_Check,Status,Notes
-1,1,Foundations,Set up Python venv and project folder; git init,Repo taskflow-api with venv and first commit,Can you run git log and see your commit?,DOING,Repo created; local commit 4f6a39a; push pending
+1,1,Foundations,Set up Python venv and project folder; git init,Repo taskflow-api with venv and first commit,Can you run git log and see your commit?,DONE,Pushed; /health + first pytest merged via PR #3; branch/PR workflow and protect_main hook
 2,1,Foundations,Python refresher: functions; type hints; dataclasses,Small script with type-hinted functions and one dataclass,Did you add type hints to at least 3 functions?,TODO,
 3,1,Foundations,Git workflow: branch; commit; push to GitHub; .gitignore; README,Public GitHub repo with README and a feature branch merged via PR,Is your feature branch merged into main on GitHub?,TODO,
 4,1,Foundations,Project layout: src style package; pyproject.toml; editable install,app package runnable with python -m app,Does python -m app run from a fresh venv?,TODO,

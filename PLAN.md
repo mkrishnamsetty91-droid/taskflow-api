@@ -2,8 +2,8 @@
 
 **Learner goal:** build an end-to-end, production-style backend and test suite that proves SDET and backend skills in interviews.
 **Time budget:** 3 focused hours per day, Monday to Friday (about 2 h build, 30 min tests, 30 min git and notes).
-**Current day:** Day 1 (Mon, Dec 7, 2026)
-**Current status:** repo created on GitHub; first commit exists locally (`4f6a39a`); not yet pushed; `/health` endpoint not yet written.
+**Current day:** Day 2 (Tue, Dec 8, 2026)
+**Current status:** Day 1 done. `GET /health` and first test merged via PR #3; branch-and-PR workflow in place (PRs #1 to #3).
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
@@ -29,12 +29,12 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 ## Day log
 | Day | Date | Done | Notes |
 |---|---|---|---|
-| 1 | Dec 7 | repo, gitignore, first commit (local) | push pending; scaffold and /health pending |
+| 1 | Dec 7 | repo pushed; src layout + pyproject; `GET /health` + `test_health_returns_ok`; PRs #1 to #3 merged; `protect_main` hook + git-workflow skill; gh CLI | Green. Practised branch/PR flow early (Day 3 topic). Open why-questions: `def` vs `async def`; shared TestClient risk |
 
 ---
 
 ## Week 1: Foundations and Git
-- [~] **Day 1:** scaffold `src/taskflow`, `/health` endpoint, first pytest passing, push to GitHub
+- [x] **Day 1:** scaffold `src/taskflow`, `/health` endpoint, first pytest passing, push to GitHub
 - [ ] **Day 2:** domain dataclasses: `User`, `Project`, `Task`, `Comment` (type hints, `frozen=True`)
 - [ ] **Day 3:** feature branch and pull request for the domain code; merge to main
 - [ ] **Day 4:** `config.py` with pydantic-settings; `.env.example`
