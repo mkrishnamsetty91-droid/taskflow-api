@@ -11,21 +11,19 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2026-12-08 13:50
-- Day 2 of 30 (in progress: kickoff, no code yet).
-- In progress: branch `docs/day-01-wrap-up` has uncommitted Day 1 wrap-up edits (PLAN.md, tracker.csv, this file); waiting for the learner's `docs:` commit message, then commit, push, PR.
-- Day 2 concept check asked (what `@dataclass` does; `frozen=True`; why domain classes separate from Pydantic/SQLAlchemy); waiting for answers.
-- Day 1 done: `pyproject.toml` (src layout), `src/taskflow/main.py` with `GET /health`, `tests/test_health.py` (1 passing), merged via PR #3.
-- Workflow: never commit to `main`; branch + PR (`taskflow-git-workflow` skill, `protect_main.py` hook). `gh` CLI installed and logged in.
-- PyCharm run config "TaskFlow API" runs uvicorn as a module (`taskflow.main:app --reload --app-dir src`).
-- Open "why" questions for the learner: plain `def` vs `async def`; risk of a shared module-level `TestClient`; where `/docs` gets required fields from.
-- Known gap: `docs/tracker.csv` goals for Days 2 to 6 do not match PLAN.md (tracker Day 6 = /health). PLAN.md is the source of truth.
+Last checkpoint: 2026-12-14 17:56
+- Day 5 of 30 next. Days 1 to 4 done and merged (PRs #1 to #6); one day ahead of plan (Green).
+- On `main`: `src/taskflow/main.py` (`GET /health`), `domain.py` (`TaskStatus` StrEnum + frozen `User`, `Project`, `Task`, `Comment`), `config.py` (`Settings(BaseSettings)`: required `mysql_url`, `mongo_url`; defaults `mongo_db="taskflow"`, `log_level="INFO"`), `.env.example`. 11 tests pass; ruff clean except PLW1510 in the hook; mypy (with `pydantic.mypy` plugin) clean.
+- Local `.env` exists (git-ignored, local dev values only). Tests use `Settings(_env_file=None)` + `monkeypatch`.
+- Workflow: branch + PR only (`protect_main.py` hook). `main` requires 1 review; the learner merges with admin bypass + squash. `gh` CLI is installed and logged in.
+- Learner habits to reinforce: check `(.venv)` and use `python -m pip`; verify commits with `git log --oneline -1`; cut branches from updated `main`.
+- Known gap: `docs/tracker.csv` goals for Days 2 to 6 do not match PLAN.md. PLAN.md is the source of truth.
 
 ## 4. Next action
-1. Commit the wrap-up on `docs/day-01-wrap-up` with the learner's message, push, open the PR; learner merges.
-2. `git switch main` and `git pull --ff-only`, then `git switch -c feat/day-02-domain-models`.
-3. Day 2: review the learner's concept answers, agree on the file location (not yet in ARCHITECTURE.md), then the learner types `User`, `Project`, `Task`, `Comment` (type hints, `frozen=True`); hint ladder.
-4. Open a PR at the end of the day.
+1. Start Day 5 on a branch from updated `main` (e.g. `test/day-05-domain-rules`): unit tests for domain rules, 10+ tests.
+2. Include the deferred parametrized test: each `TaskStatus` member equals its plain string (`TaskStatus.TODO == "todo"`).
+3. Week 1 review and pace check: walk through Days 1 to 4; re-ask the shaky why-questions (StrEnum vs Enum; `.env` is local-only, production uses real env vars; `def` vs `async def`).
+4. Optional chores in the PLAN.md backlog: PLW1510 in the hook; `httpx2` vs `httpx`.
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
