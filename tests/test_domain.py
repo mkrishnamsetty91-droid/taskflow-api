@@ -166,3 +166,39 @@ def test_replace_returns_new_task_and_keeps_original() -> None:
     assert original.status is TaskStatus.TODO
     assert updated is not original
 
+
+def test_tasks_with_same_fields_are_equal() -> None:
+    first = make_task()
+    second = make_task()
+
+    assert first == second
+    assert first is not second
+
+
+def test_tasks_with_different_ids_are_not_equal() -> None:
+    first = make_task()
+    second = make_task(id=2)
+
+    assert first != second
+
+
+def test_equal_tasks_collapse_to_one_in_a_set() -> None:
+    first = make_task()
+    second = make_task()
+
+    tasks = {first, second}
+    assert len(tasks) == 1
+    assert first in tasks
+
+
+def test_tasks_cannot_be_ordered() -> None:
+    first = make_task()
+    second = make_task(id=2)
+
+    with pytest.raises(TypeError):
+        _ = first < second  # type: ignore[operator]  # Task has no ordering; the TypeError is the point
+
+
+
+
+
