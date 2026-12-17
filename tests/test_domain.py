@@ -1,9 +1,10 @@
+import dataclasses
 import json
 from dataclasses import FrozenInstanceError
 from datetime import UTC, datetime
 from typing import Any
+
 import pytest
-import dataclasses
 
 from taskflow.domain import Comment, Project, Task, TaskStatus, User
 
@@ -164,3 +165,4 @@ def test_replace_returns_new_task_and_keeps_original() -> None:
     assert updated.status is TaskStatus.DONE
     assert original.status is TaskStatus.TODO
     assert updated is not original
+
