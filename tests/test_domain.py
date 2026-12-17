@@ -200,5 +200,27 @@ def test_tasks_cannot_be_ordered() -> None:
 
 
 
+def test_task_assignee_defaults_to_none() -> None:
+    task = make_task()
+    assert task.assignee_id is None
+
+
+def test_task_keeps_given_assignee_id() -> None:
+    task = make_task(assignee_id=7)
+    assert task.assignee_id == 7
+
+
+def test_missing_required_field_raises_type_error() -> None:
+    with pytest.raises(TypeError, match="title"):
+        Task(
+            # type: ignore[call-arg]  # title is left out on purpose
+            id=1,
+            project_id=1,
+            status=TaskStatus.TODO,
+            created_at=datetime(2026, 1, 1, tzinfo=UTC)
+        )
+
+
+
 
 
