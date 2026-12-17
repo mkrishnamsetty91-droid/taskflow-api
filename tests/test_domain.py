@@ -2,8 +2,8 @@ import json
 from dataclasses import FrozenInstanceError
 from datetime import UTC, datetime
 from typing import Any
-
 import pytest
+import dataclasses
 
 from taskflow.domain import Comment, Project, Task, TaskStatus, User
 
@@ -19,18 +19,6 @@ def test_create_comment() -> None:
     assert comment.id == 1
     assert comment.task_id == 1
 
-
-def test_user_is_frozen() -> None:
-    user = User(
-        id=1,
-        email="test@example.com",
-        name="John",
-        created_at=datetime.now(UTC)
-    )
-
-    with pytest.raises(FrozenInstanceError):
-        # Assigning to a frozen field is the point of this test, so mypy's read-only error is expected.
-        user.name = "David"  # type: ignore[misc]
 
 
 def test_project() -> None:
@@ -120,3 +108,59 @@ def test_task_status_rejects_unknown_value() -> None:
 # Test 4: Enum serializes to JSON string
 def test_task_status_serializes_to_json_string() -> None:
     assert json.dumps(TaskStatus.TODO) == '"todo"'
+
+
+@pytest.mark.parametrize(
+    ("entity", "field"),
+    [
+        (
+            User(
+                id=1,
+                email="john@example.com",
+                name="John",
+                created_at=datetime(2026, 1, 1, tzinfo=UTC),
+            ),
+            "name",
+        ),
+        (
+            Project(
+                id=1,
+                name="My Project",
+                owner_id=1,
+                created_at=datetime(2026, 1, 1, tzinfo=UTC),
+            ),
+            "name",
+        ),
+        (
+            make_task(),
+            "title",
+        ),
+        (
+            Comment(
+                id=1,
+                task_id=1,
+                author_id=1,
+                text="My first comment",
+                created_at=datetime(2026, 1, 1, tzinfo=UTC),
+            ),
+            "text",
+        ),
+    ],
+    ids=["user", "project", "task", "comment"],
+)
+def test_entity_is_frozen(entity: object, field: str) -> None:
+    with pytest.raises(FrozenInstanceError):
+        setattr(entity, field, "new value")
+
+
+def test_replace_returns_new_task_and_keeps_original() -> None:
+    original = make_task()
+
+    updated = dataclasses.replace(
+        original,
+        status=TaskStatus.DONE
+    )
+
+    assert updated.status is TaskStatus.DONE
+    assert original.status is TaskStatus.TODO
+    assert updated is not original
