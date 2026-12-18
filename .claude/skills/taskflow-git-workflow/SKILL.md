@@ -37,6 +37,7 @@ A PreToolUse hook (`.claude/hooks/protect_main.py`) blocks Claude's own commits 
 
    ## Why
    <link to the PLAN.md day or backlog item>
+   Closes #<day issue: Day N is issue #(N + 9)>
 
    ## How to test
    - pytest
