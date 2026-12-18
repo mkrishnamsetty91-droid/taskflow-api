@@ -7,6 +7,8 @@
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
+**Board:** one GitHub issue per day, **Day N = issue #(N + 9)** (Day 6 = #15, Day 30 = #39), labelled `week-1` to `week-6`, with one milestone per week. The day's PR says `Closes #<issue>` so merging closes it. The issues sit on the "TaskFlow 30-Day Plan" GitHub Project board: https://github.com/users/mkrishnamsetty91-droid/projects/2
+
 ## North star (Day 30)
 A stranger can open the GitHub repo, see a green CI badge, hit a public `/health` on Azure, run the whole stack with `docker compose up`, and the learner can explain every layer and test choice in a 2-minute walkthrough.
 
@@ -95,6 +97,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 - [ ] Chore: fix ruff PLW1510 in `.claude/hooks/protect_main.py` (explicit `check=False`)
 - [ ] Chore: confirm `httpx2` vs `httpx` in dev dependencies (`TestClient` imports `httpx`)
 - [ ] Decide entity equality (all fields, as now, vs `id` only) when SQL repositories load tasks (Day 13)
+- [ ] Optional: mirror the board in Azure Boards (Week 6, alongside the Azure work)
 
 ## Decision log
 | Date | Decision | Why |
@@ -108,3 +111,4 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 | Dec 11 | Day 4 pulled forward under the Green pace rule | Day 3 (PR and merge) took minutes |
 | Dec 14 | mypy uses the `pydantic.mypy` plugin | Type checkers otherwise reject `BaseSettings` arguments such as `_env_file` |
 | Dec 17 | Week 1 pace check: keep Week 2 at normal pace, no pull-forward | All days delivered, but several why-answers needed correction |
+| Dec 17 | Track days as GitHub issues on a GitHub Project board, not Azure DevOps | Public next to the code for interviewers; PRs close issues automatically; no extra account. PLAN.md stays the source of truth |
