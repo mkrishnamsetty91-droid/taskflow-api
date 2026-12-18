@@ -2,8 +2,8 @@
 
 **Learner goal:** build an end-to-end, production-style backend and test suite that proves SDET and backend skills in interviews.
 **Time budget:** 3 focused hours per day, Monday to Friday (about 2 h build, 30 min tests, 30 min git and notes).
-**Current day:** Day 5 (next session after Mon, Dec 14, 2026)
-**Current status:** Days 1 to 4 done (one day ahead). Domain dataclasses (PR #5) and pydantic-settings config (PR #6) merged; 11 tests passing; ruff and mypy in dev dependencies.
+**Current day:** Day 6 (Week 2 starts; next session after Thu, Dec 17, 2026)
+**Current status:** Week 1 done. Domain model with 13 behaviour unit tests (PR #8), pydantic-settings config (PR #6); 30 tests passing; ruff and mypy clean. Week 1 demo met.
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
@@ -33,6 +33,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 | 2 | Dec 9 | `domain.py`: `TaskStatus` StrEnum + frozen `User`, `Project`, `Task`, `Comment`; `tests/test_domain.py` (5 tests, UTC-aware datetimes, frozen check) | Green. Why-answers needed correction: `datetime.now()` default runs once at class definition (use `default_factory`); StrEnum members are `str` (JSON-serializable), plain Enum members are not |
 | 3 | Dec 11 | PR #4 (Day 1 docs) and PR #5 (domain) squash-merged; ruff + mypy added to dev deps; import order fixed | Green. Merged with admin bypass (1 required review, solo repo). Learned stacked-branch mistake: always cut branches from updated `main` |
 | 4 | Dec 11 to 14 | `config.py` `Settings(BaseSettings)` (2 required URLs, `mongo_db`/`log_level` defaults); `.env.example`; mypy pydantic plugin; `tests/test_config.py` (5 runs, `monkeypatch` + `_env_file=None`); PR #6 merged | Green, pulled forward. Caught a test passing for the wrong reason (hard-coded `delenv`) via mutation check. Revisit: `.env` is local-only, production uses real env vars. Venv tip: use `python -m pip` |
+| 5 | Dec 15 to 17 | `make_task(**overrides)` builder (fixed timestamp); 13 behaviour tests in 4 groups: TaskStatus contract (parametrized), all 4 entities frozen (parametrized with ids) + `replace`, equality/hashing/no ordering, assignee default + missing field `TypeError`; one commit per group; PR #8 | Week 1 pace check: Green on delivery, why-answers still need support (fixed date vs `now()` = flaky tests; `==` vs `is`; StrEnum). Keep Week 2 at normal pace, no pull-forward. Habits: `git add` before commit, read commit output, imports at top |
 
 ---
 
@@ -41,7 +42,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 - [x] **Day 2:** domain dataclasses: `User`, `Project`, `Task`, `Comment` (type hints, `frozen=True`)
 - [x] **Day 3:** feature branch and pull request for the domain code; merge to main
 - [x] **Day 4:** `config.py` with pydantic-settings; `.env.example`
-- [ ] **Day 5:** unit tests for domain rules (10+ tests, including a parametrized test that each `TaskStatus` member equals its plain string, e.g. `TaskStatus.TODO == "todo"`); week review
+- [x] **Day 5:** unit tests for domain rules (10+ tests, including a parametrized test that each `TaskStatus` member equals its plain string, e.g. `TaskStatus.TODO == "todo"`); week review
 
 ## Week 2: FastAPI and Pydantic
 - [ ] **Day 6:** `APIRouter` for users, included in the app; visible in `/docs`
@@ -93,6 +94,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 - [ ] Azure Key Vault for secrets
 - [ ] Chore: fix ruff PLW1510 in `.claude/hooks/protect_main.py` (explicit `check=False`)
 - [ ] Chore: confirm `httpx2` vs `httpx` in dev dependencies (`TestClient` imports `httpx`)
+- [ ] Decide entity equality (all fields, as now, vs `id` only) when SQL repositories load tasks (Day 13)
 
 ## Decision log
 | Date | Decision | Why |
@@ -105,3 +107,4 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 | Dec 9 | Finish TaskFlow first; e-commerce Order & Inventory project parked until after Day 30 | Depth over breadth for interviews |
 | Dec 11 | Day 4 pulled forward under the Green pace rule | Day 3 (PR and merge) took minutes |
 | Dec 14 | mypy uses the `pydantic.mypy` plugin | Type checkers otherwise reject `BaseSettings` arguments such as `_env_file` |
+| Dec 17 | Week 1 pace check: keep Week 2 at normal pace, no pull-forward | All days delivered, but several why-answers needed correction |
