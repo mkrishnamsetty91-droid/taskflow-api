@@ -11,19 +11,20 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2026-12-17 19:17
-- Day 6 of 30 next (Week 2: FastAPI and Pydantic). Week 1 (Days 1 to 5) done; Week 1 demo met.
-- PR #8 (Day 5 domain tests, branch `test/day-05-domain-rules`) is OPEN; this wrap-up is on `docs/day-05-week-1-wrap-up`. The learner merges both (admin bypass + squash).
-- On `main` after PR #8: `main.py` (`GET /health`), `domain.py` (`TaskStatus` StrEnum + 4 frozen dataclasses), `config.py` (`Settings`), `.env.example`; `tests/test_domain.py` (`make_task` builder, 13 behaviour tests + 4 creation tests), `tests/test_config.py`, `tests/test_health.py`. 30 tests pass; ruff clean except PLW1510 in the hook; mypy (pydantic plugin) clean.
-- Week 1 pace check: Green on delivery, but why-answers still need support. Keep Week 2 at normal pace, no pull-forward (PLAN.md Decision log, Dec 17).
-- Learner's call, still open: delete the 4 `test_create_*`/`test_project` data tests (test 5 already builds every entity; test 11 duplicates the `assignee_id is None` check).
-- Learner habits to reinforce: `git add` before `git commit` and read its output (`git log --oneline -1`); imports at the top; cut branches from updated `main`; `python -m pip`.
-- Known gap: `docs/tracker.csv` goals for Days 2 to 6 do not match PLAN.md. PLAN.md is the source of truth.
+Last updated: 2026-12-18 19:15 (end of Day 6)
+- Day 7 of 30 next (Week 2: FastAPI and Pydantic). Day 7 = issue #16. Days 1 to 6 done.
+- PR #41 merged (main at `a2ec416`): `src/taskflow/api/users.py` with `APIRouter(prefix="/users", tags=["users"])` and `GET /users` (path `""`) returning `[]` typed `list[dict[str, str]]`; `main.py` imports it as `users_router` and calls `app.include_router`. Issue #15 closed, card in Done.
+- Also on `main`: `main.py` (`GET /health`), `domain.py` (`TaskStatus` StrEnum + 4 frozen dataclasses), `config.py` (`Settings`), `.env.example`; tests: `test_domain.py`, `test_config.py`, `test_health.py`, `test_users.py`. 31 tests pass; ruff clean except PLW1510 in the hook; mypy (pydantic plugin) clean.
+- Board: issues #10 to #39 (Day N = issue #(N + 9)), private GitHub Project https://github.com/users/mkrishnamsetty91-droid/projects/2 (learner keeps it private). Issue and PR numbers share one counter, so PRs now start at #42.
+- Day 6 lessons: routers never import `main` (first try did, silent 404); mypy checks consistency, not correctness; `response.json()` needs the call; a failing test can itself be wrong. Copy-pasting example snippets caused most of today's bugs.
+- Unanswered why-questions: which bugs `test_list_users_returns_empty_list` catches; why `users.py` should not know `app`; what `__init__.py` does; plus the 5 Week 1 review questions (`==` vs `is`; fixed date vs `now()`; why frozen; `.env` vs production env vars; why branch + PR).
+- Learner habits to reinforce: `git add` before `git commit` and read its output; save files (Ctrl+S) before checking; imports at the top; cut branches from updated `main`.
+- Known gap: `docs/tracker.csv` goals for Days 2 to 7 do not match PLAN.md. PLAN.md is the source of truth.
 
 ## 4. Next action
-1. Learner merges PR #8, then the Week 1 wrap-up docs PR.
-2. Week 1 review answers (asked Dec 17): `==` vs `is`; fixed date vs `now()`; why frozen; `.env` vs production env vars; why branch + PR. Note gaps in the Day 6 Day log line.
-3. Day 6: branch from updated `main` (`feat/day-06-users-router`); `APIRouter` for users, included in the app, visible in `/docs`. Start with the concept check (what a router is; why not put every route in `main.py`).
+1. Merge the Day 6 docs PR if still open; then `git switch main`, `git pull --ff-only origin main`, `git branch -D docs/day-06-wrap-up`.
+2. Start with the Day 6 why-questions above (answers go in the Day 7 log line).
+3. Day 7 (issue #16, drag to In Progress): branch `feat/day-07-user-schemas`; Pydantic v2 `UserCreate` and `UserRead` in `src/taskflow/schemas/`; 422 on bad input; `GET /users` returns `list[UserRead]`. Concept check first. The PR says `Closes #16`.
 4. Optional chores from the backlog: PLW1510 in the hook; `httpx2` vs `httpx`.
 
 ## 5. How to work with the learner
