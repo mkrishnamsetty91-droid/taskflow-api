@@ -2,8 +2,8 @@
 
 **Learner goal:** build an end-to-end, production-style backend and test suite that proves SDET and backend skills in interviews.
 **Time budget:** 3 focused hours per day, Monday to Friday (about 2 h build, 30 min tests, 30 min git and notes).
-**Current day:** Day 6 (Week 2 starts; next session after Thu, Dec 17, 2026)
-**Current status:** Week 1 done. Domain model with 13 behaviour unit tests (PR #8), pydantic-settings config (PR #6); 30 tests passing; ruff and mypy clean. Week 1 demo met.
+**Current day:** Day 7 (Week 2; next session after Fri, Dec 18, 2026)
+**Current status:** Week 1 done; Day 6 done. Users `APIRouter` with `GET /users` returning `[]`, included in the app and visible in `/docs` (PR #41); 31 tests passing; ruff and mypy clean.
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
@@ -36,6 +36,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 | 3 | Dec 11 | PR #4 (Day 1 docs) and PR #5 (domain) squash-merged; ruff + mypy added to dev deps; import order fixed | Green. Merged with admin bypass (1 required review, solo repo). Learned stacked-branch mistake: always cut branches from updated `main` |
 | 4 | Dec 11 to 14 | `config.py` `Settings(BaseSettings)` (2 required URLs, `mongo_db`/`log_level` defaults); `.env.example`; mypy pydantic plugin; `tests/test_config.py` (5 runs, `monkeypatch` + `_env_file=None`); PR #6 merged | Green, pulled forward. Caught a test passing for the wrong reason (hard-coded `delenv`) via mutation check. Revisit: `.env` is local-only, production uses real env vars. Venv tip: use `python -m pip` |
 | 5 | Dec 15 to 17 | `make_task(**overrides)` builder (fixed timestamp); 13 behaviour tests in 4 groups: TaskStatus contract (parametrized), all 4 entities frozen (parametrized with ids) + `replace`, equality/hashing/no ordering, assignee default + missing field `TypeError`; one commit per group; PR #8 | Week 1 pace check: Green on delivery, why-answers still need support (fixed date vs `now()` = flaky tests; `==` vs `is`; StrEnum). Keep Week 2 at normal pace, no pull-forward. Habits: `git add` before commit, read commit output, imports at top |
+| 6 | Dec 18 | `src/taskflow/api/` package; `api/users.py` `APIRouter(prefix="/users", tags=["users"])` with `GET /users` returning `[]` (`list[dict[str, str]]` until Day 7 schemas); `main.py` `include_router`; `tests/test_users.py`; PR #41 closed issue #15 | Green on delivery. Learned: `"/users" + "/"` = `/users/` (307 redirect), so path `""`; routers never import `main` (first try had `users.py` importing `app`, silent 404); mypy checks consistency not correctness (a `{"status": "ok"}` body passed mypy, failed the test); `response.json` vs `response.json()`; a failing test can be wrong itself. Open why-questions: which bugs the users test catches; why `users.py` should not know `app`; what `__init__.py` does. Week 1 review questions still unanswered |
 
 ---
 
@@ -47,7 +48,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 - [x] **Day 5:** unit tests for domain rules (10+ tests, including a parametrized test that each `TaskStatus` member equals its plain string, e.g. `TaskStatus.TODO == "todo"`); week review
 
 ## Week 2: FastAPI and Pydantic
-- [ ] **Day 6:** `APIRouter` for users, included in the app; visible in `/docs`
+- [x] **Day 6:** `APIRouter` for users, included in the app; visible in `/docs`
 - [ ] **Day 7:** Pydantic v2 schemas: Create and Read models; 422 on bad input
 - [ ] **Day 8:** in-memory user CRUD with 201, 404, and 409 (duplicate email)
 - [ ] **Day 9:** dependency injection for repository and service
