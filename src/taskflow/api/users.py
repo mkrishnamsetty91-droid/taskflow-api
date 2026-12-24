@@ -1,8 +1,10 @@
 from fastapi import APIRouter
 
-router=APIRouter(prefix = "/users" , tags = ["users"])
+from taskflow.schemas.users import UserRead
+
+router=APIRouter(prefix = "/users",tags = ["users"])
 
 
 @router.get("")
-def list_users() -> list[dict[str, str]]:
+def list_users() -> list[UserRead]:
     return []
