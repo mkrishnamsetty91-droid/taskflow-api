@@ -11,21 +11,19 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last updated: 2026-12-18 19:15 (end of Day 6)
-- Day 7 of 30 next (Week 2: FastAPI and Pydantic). Day 7 = issue #16. Days 1 to 6 done.
-- PR #41 merged (main at `a2ec416`): `src/taskflow/api/users.py` with `APIRouter(prefix="/users", tags=["users"])` and `GET /users` (path `""`) returning `[]` typed `list[dict[str, str]]`; `main.py` imports it as `users_router` and calls `app.include_router`. Issue #15 closed, card in Done.
-- Also on `main`: `main.py` (`GET /health`), `domain.py` (`TaskStatus` StrEnum + 4 frozen dataclasses), `config.py` (`Settings`), `.env.example`; tests: `test_domain.py`, `test_config.py`, `test_health.py`, `test_users.py`. 31 tests pass; ruff clean except PLW1510 in the hook; mypy (pydantic plugin) clean.
-- Board: issues #10 to #39 (Day N = issue #(N + 9)), private GitHub Project https://github.com/users/mkrishnamsetty91-droid/projects/2 (learner keeps it private). Issue and PR numbers share one counter, so PRs now start at #42.
-- Day 6 lessons: routers never import `main` (first try did, silent 404); mypy checks consistency, not correctness; `response.json()` needs the call; a failing test can itself be wrong. Copy-pasting example snippets caused most of today's bugs.
-- Unanswered why-questions: which bugs `test_list_users_returns_empty_list` catches; why `users.py` should not know `app`; what `__init__.py` does; plus the 5 Week 1 review questions (`==` vs `is`; fixed date vs `now()`; why frozen; `.env` vs production env vars; why branch + PR).
-- Learner habits to reinforce: `git add` before `git commit` and read its output; save files (Ctrl+S) before checking; imports at the top; cut branches from updated `main`.
-- Known gap: `docs/tracker.csv` goals for Days 2 to 7 do not match PLAN.md. PLAN.md is the source of truth.
+Last checkpoint: 2026-12-26 16:45
+- Day 7 of 30 done (Week 2): PR #43 squash-merged, issue #16 closed. `main` is at `143eeeb`; local feature branch deleted.
+- Code now: `schemas/users.py` with `UserCreate` (`name` 3-100 chars, `email: EmailStr`) and `UserRead` (`id`, `name`, `email`, `created_at`); `api/users.py` `GET /users` returns `list[UserRead]` (still `[]`). 39 tests pass; ruff check and mypy clean (`ruff format --check` not clean on older files: backlog).
+- Wrap-up branch `docs/day-07-wrap-up`: PLAN.md (Day 7 ticked, Day log, decision log, backlog), tracker row 7 DONE, this file. Drafted by Claude; learner reviews, commits and opens the PR.
+- Process rule (agreed after PR #43): learner opens the PR, sends the link, Claude checks it, then the learner merges.
+- Pace: Green on delivery, why-answers still need support. Holidays Dec 24 to Jan 1 are not plan days. Week 2 Friday demo: users CRUD in `/docs` with 201/404/409/422.
+- Open why-questions: Field limits on `UserCreate` but not `UserRead` (who produces each?); mypy vs dict in own words; `pydantic[email]` in `dependencies` vs `dev`; one parametrized test vs five; Day 6 (why routers do not import `main`); 5 Week 1 review questions.
 
 ## 4. Next action
-1. Merge the Day 6 docs PR if still open; then `git switch main`, `git pull --ff-only origin main`, `git branch -D docs/day-06-wrap-up`.
-2. Start with the Day 6 why-questions above (answers go in the Day 7 log line).
-3. Day 7 (issue #16, drag to In Progress): branch `feat/day-07-user-schemas`; Pydantic v2 `UserCreate` and `UserRead` in `src/taskflow/schemas/`; 422 on bad input; `GET /users` returns `list[UserRead]`. Concept check first. The PR says `Closes #16`.
-4. Optional chores from the backlog: PLW1510 in the hook; `httpx2` vs `httpx`.
+1. Start Day 8 (issue #17): `git switch main`, `git pull --ff-only origin main`, `git switch -c feat/day-08-user-crud`. Ask the open Field-limits question first.
+2. Day 8 scope: in-memory user store; `POST /users` (201, 409 on duplicate email, 422 on bad body) and `GET /users/{id}` (200, 404); `GET /users` lists stored users. Layers: router, then service, then in-memory repository (no storage in the router).
+3. Tests for each: happy path, 404, 409, 422 (the 422 test is the Day 7 daily check over HTTP).
+4. PR with `Closes #17`; Claude checks before the learner merges.
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
