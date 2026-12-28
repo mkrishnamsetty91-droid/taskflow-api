@@ -2,24 +2,11 @@
 
 from fastapi.testclient import TestClient
 
-from taskflow.main import app
-
-client = TestClient(app)
-
-# All tests share one in-memory service (module level in api/users.py), so users
-# stay stored between tests. Until Day 9 gives each test a fresh repository:
-# every test uses its own email, and nothing assumes a fixed id.
+# Each test gets its own `client` (tests/conftest.py) backed by a fresh, empty
+# in-memory repository, so tests never see each other's users.
 
 
-def test_list_users_returns_empty_list() -> None:
-    # Order-dependent until Day 9: passes only because it runs before any POST.
-    response = client.get("/users")
-
-    assert response.status_code == 200
-    assert response.json() == []
-
-
-def test_create_user_returns_201_with_id() -> None:
+def test_create_user_returns_201_with_id(client: TestClient) -> None:
     # Arrange
     payload = {"name": "Ana", "email": "ana@example.com"}
 
@@ -34,7 +21,7 @@ def test_create_user_returns_201_with_id() -> None:
     assert body["email"] == "ana@example.com"
 
 
-def test_create_user_returns_409_for_duplicate_email() -> None:
+def test_create_user_returns_409_for_duplicate_email(client: TestClient) -> None:
     # Arrange: the first create succeeds
     payload = {"name": "Dup", "email": "dup@example.com"}
     first = client.post("/users", json=payload)
@@ -48,7 +35,7 @@ def test_create_user_returns_409_for_duplicate_email() -> None:
     assert "detail" in response.json()
 
 
-def test_get_user_returns_200_for_existing_user() -> None:
+def test_get_user_returns_200_for_existing_user(client: TestClient) -> None:
     # Arrange: create a user and remember the id the server gave it
     created = client.post("/users", json={"name": "Getter", "email": "get@example.com"})
     user_id = created.json()["id"]
@@ -63,14 +50,23 @@ def test_get_user_returns_200_for_existing_user() -> None:
     assert body["email"] == "get@example.com"
 
 
-def test_get_user_returns_404_for_unknown_id() -> None:
+def test_get_user_returns_404_for_unknown_id(client: TestClient) -> None:
     response = client.get("/users/9999")
 
     assert response.status_code == 404
     assert response.json() == {"detail": "User 9999 not found"}
 
 
-def test_create_user_returns_422_for_bad_email() -> None:
+def test_create_user_returns_422_for_bad_email(client: TestClient) -> None:
     response = client.post("/users", json={"name": "Ana", "email": "not-an-email"})
 
     assert response.status_code == 422
+
+
+# Deliberately last: it runs after tests that create users and still sees an
+# empty list, which proves each test gets a fresh repository.
+def test_list_users_returns_empty_list(client: TestClient) -> None:
+    response = client.get("/users")
+
+    assert response.status_code == 200
+    assert response.json() == []
