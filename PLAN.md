@@ -2,8 +2,8 @@
 
 **Learner goal:** build an end-to-end, production-style backend and test suite that proves SDET and backend skills in interviews.
 **Time budget:** 3 focused hours per day, Monday to Friday (about 2 h build, 30 min tests, 30 min git and notes).
-**Current day:** Day 8 (Week 2; next session after the Dec 24 to Jan 1 holidays)
-**Current status:** Week 1 done; Days 6 and 7 done. `UserCreate` and `UserRead` Pydantic schemas; `GET /users` returns `list[UserRead]` and shows the schema in `/docs` (PR #43); 39 tests passing; ruff and mypy clean.
+**Current day:** Day 9 (Week 2; next session after the Dec 24 to Jan 1 holidays)
+**Current status:** Week 1 done; Days 6 to 8 done. Users API in three layers (router, `UserService`, `InMemoryUserRepository`): `POST /users` 201/409/422, `GET /users/{id}` 200/404, `GET /users` (PR #45); 44 tests passing; ruff and mypy clean on `src` and `tests`.
 
 Legend: `[ ]` todo, `[x]` done, `[~]` in progress.
 
@@ -38,6 +38,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 | 5 | Dec 15 to 17 | `make_task(**overrides)` builder (fixed timestamp); 13 behaviour tests in 4 groups: TaskStatus contract (parametrized), all 4 entities frozen (parametrized with ids) + `replace`, equality/hashing/no ordering, assignee default + missing field `TypeError`; one commit per group; PR #8 | Week 1 pace check: Green on delivery, why-answers still need support (fixed date vs `now()` = flaky tests; `==` vs `is`; StrEnum). Keep Week 2 at normal pace, no pull-forward. Habits: `git add` before commit, read commit output, imports at top |
 | 6 | Dec 18 | `src/taskflow/api/` package; `api/users.py` `APIRouter(prefix="/users", tags=["users"])` with `GET /users` returning `[]` (`list[dict[str, str]]` until Day 7 schemas); `main.py` `include_router`; `tests/test_users.py`; PR #41 closed issue #15 | Green on delivery. Learned: `"/users" + "/"` = `/users/` (307 redirect), so path `""`; routers never import `main` (first try had `users.py` importing `app`, silent 404); mypy checks consistency not correctness (a `{"status": "ok"}` body passed mypy, failed the test); `response.json` vs `response.json()`; a failing test can be wrong itself. Open why-questions: which bugs the users test catches; why `users.py` should not know `app`; what `__init__.py` does. Week 1 review questions still unanswered |
 | 7 | Dec 21 to 24 | `schemas/users.py`: `UserCreate` (`name` 3 to 100 chars, `EmailStr` email) and `UserRead` (`id`, `name`, `email`, `created_at`); `pydantic[email]` dependency; FastAPI minimum raised to 0.168.0; `tests/test_user_schemas.py` (8 tests: valid, 5 parametrized invalid cases, UserRead happy path, missing `id`); `GET /users` returns `list[UserRead]`; PR #43 closed issue #16 | Green on delivery; why-answers still need support. Learned: mypy checks keyword calls statically, Pydantic checks dicts at runtime, so the missing-`id` test uses `model_validate` (Claude wrote that fix on request); an extra call above it made the test pass without testing the right line; package vs module import (`taskflow.schemas` vs `taskflow.schemas.users`); `list[UserRead]` validates, filters and documents the response (learner named 2 of 3); `git add` is a snapshot; squash merge makes `git branch -d` warn. Process fix: merge only after Claude checks the PR. 422 over HTTP moves to Day 8 (no create endpoint yet). Open why-questions: Field limits on `UserCreate` but not `UserRead`; mypy vs dict in own words; `pydantic[email]` in dependencies vs dev; Day 6 and Week 1 questions |
+| 8 | Dec 27 | `repositories/memory/users.py` `InMemoryUserRepository` (instance dict + id counter; `add`, `get`, `get_by_email`, `list_all`; assigns `id` and UTC `created_at`); `services/users.py` `UserService` with `EmailAlreadyExists` and `UserNotFound`; router `POST /users` 201, 409 on duplicate email, 422 on bad body, `GET /users/{user_id}` 200/404, `GET /users` lists users; 5 API tests in `tests/test_users.py` (44 total); PR #45 closed issue #17 | Delivered, with heavy support. Learner wrote the repository methods and the whole service; Claude wrote repository `__init__`, the router fixes and the API tests on request (learner's drafts had a set instead of a dict, POST instead of GET, a `tets_` typo that pytest silently skipped). Learned: repository returns `None`, service raises domain exceptions, router maps them to 404/409 (needed several corrections; final answer right: "service never speaks HTTP"); 409 = valid request that conflicts with existing data; 201 vs 200; the repository assigns ids; every FastAPI endpoint parameter is request input (a PyCharm quick fix `_service=None` became a query parameter); `model_validate(..., from_attributes=True)`; `ruff --fix` would have deleted the `UTC` import instead of fixing the bug; 39 tests stayed green while POST and GET returned 500 (untested code). Known limits: shared module-level service makes `test_list_users_returns_empty_list` order-dependent (Day 9); duplicate check is not race-safe (MySQL UNIQUE on Day 11). `ruff check .` still flags the hook file (backlog PLW1510). Carried to Day 9 morning: break-it exercise (201 to 200; remove the duplicate check) |
 
 ---
 
@@ -51,7 +52,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 ## Week 2: FastAPI and Pydantic
 - [x] **Day 6:** `APIRouter` for users, included in the app; visible in `/docs`
 - [x] **Day 7:** Pydantic v2 schemas: Create and Read models; 422 on bad input
-- [ ] **Day 8:** in-memory user CRUD with 201, 404, and 409 (duplicate email)
+- [x] **Day 8:** in-memory user CRUD with 201, 404, and 409 (duplicate email)
 - [ ] **Day 9:** dependency injection for repository and service
 - [ ] **Day 10:** API tests for users (happy path, 404, 409, 422)
 
@@ -100,6 +101,7 @@ A stranger can open the GitHub repo, see a green CI badge, hit a public `/health
 - [ ] Chore: confirm `httpx2` vs `httpx` in dev dependencies (`TestClient` imports `httpx`)
 - [ ] Decide entity equality (all fields, as now, vs `id` only) when SQL repositories load tasks (Day 13)
 - [ ] Optional: mirror the board in Azure Boards (Week 6, alongside the Azure work)
+- [ ] Decide whether users get update and delete (`PATCH` 200, `DELETE` 204) before the Week 2 demo; Day 8 covered create and get only (issue #17 scope)
 - [ ] Chore: `ruff format` the older files (10 would be reformatted) in one `chore:` PR, then add `ruff format --check` to the checks
 
 ## Decision log
