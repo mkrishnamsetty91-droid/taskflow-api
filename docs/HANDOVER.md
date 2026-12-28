@@ -11,19 +11,21 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2026-12-26 16:45
-- Day 7 of 30 done (Week 2): PR #43 squash-merged, issue #16 closed. `main` is at `143eeeb`; local feature branch deleted.
-- Code now: `schemas/users.py` with `UserCreate` (`name` 3-100 chars, `email: EmailStr`) and `UserRead` (`id`, `name`, `email`, `created_at`); `api/users.py` `GET /users` returns `list[UserRead]` (still `[]`). 39 tests pass; ruff check and mypy clean (`ruff format --check` not clean on older files: backlog).
-- Wrap-up branch `docs/day-07-wrap-up`: PLAN.md (Day 7 ticked, Day log, decision log, backlog), tracker row 7 DONE, this file. Drafted by Claude; learner reviews, commits and opens the PR.
-- Process rule (agreed after PR #43): learner opens the PR, sends the link, Claude checks it, then the learner merges.
-- Pace: Green on delivery, why-answers still need support. Holidays Dec 24 to Jan 1 are not plan days. Week 2 Friday demo: users CRUD in `/docs` with 201/404/409/422.
-- Open why-questions: Field limits on `UserCreate` but not `UserRead` (who produces each?); mypy vs dict in own words; `pydantic[email]` in `dependencies` vs `dev`; one parametrized test vs five; Day 6 (why routers do not import `main`); 5 Week 1 review questions.
+Last checkpoint: 2026-12-27 22:01
+- Day 8 of 30 done (Week 2): PR #45 squash-merged (`a57ada7`), issue #17 closed. Day 9 is next (issue #18).
+- Code now: `api/users.py` router with a module-level `_service = UserService(InMemoryUserRepository())`: `POST /users` 201 / 409 / 422, `GET /users/{user_id}` 200 / 404, `GET /users`. `services/users.py` raises `EmailAlreadyExists` and `UserNotFound`; `repositories/memory/users.py` assigns `id` and UTC `created_at`. Responses use `UserRead.model_validate(user, from_attributes=True)`. 44 tests pass; ruff and mypy clean on `src` and `tests` (`ruff check .` flags the hook file: backlog).
+- Known limits (Day 9 fixes the first): all API tests share one in-memory service, so each test uses its own email and `test_list_users_returns_empty_list` passes only because it runs first; duplicate check is not race-safe (MySQL UNIQUE, Day 11).
+- Wrap-up branch `docs/day-08-wrap-up`: PLAN.md (Day 8 ticked, Day log, backlog: update/delete decision), tracker row 8 DONE, this file. Drafted by Claude; learner reviews, commits, opens the PR.
+- Process rule: learner opens the PR, sends the link, Claude checks it (including `Closes #N`), then the learner merges. Run `git branch --show-current` before every commit.
+- Pace: delivered with heavy support (Claude wrote the router fixes and the API tests on request). Keep Day 9 at normal scope; the learner types the Day 9 code, with smaller steps and hints.
+- Open why-questions: mypy vs dict in own words; `pydantic[email]` in `dependencies` vs `dev`; one parametrized test vs five; Day 6 (why routers do not import `main`); 5 Week 1 review questions.
 
 ## 4. Next action
-1. Start Day 8 (issue #17): `git switch main`, `git pull --ff-only origin main`, `git switch -c feat/day-08-user-crud`. Ask the open Field-limits question first.
-2. Day 8 scope: in-memory user store; `POST /users` (201, 409 on duplicate email, 422 on bad body) and `GET /users/{id}` (200, 404); `GET /users` lists stored users. Layers: router, then service, then in-memory repository (no storage in the router).
-3. Tests for each: happy path, 404, 409, 422 (the 422 test is the Day 7 daily check over HTTP).
-4. PR with `Closes #17`; Claude checks before the learner merges.
+1. First thing (learner's plan): the break-it exercise. Change `HTTP_201_CREATED` to `HTTP_200_OK` in `api/users.py`, run `pytest tests/test_users.py -v`, note which test fails; restore. Then comment out the `EmailAlreadyExists` check in the service; which test fails? Restore; 44 passed.
+2. Day 9 (issue #18): `git switch main`, `git pull --ff-only origin main`, `git switch -c feat/day-09-dependency-injection`.
+3. Concept first: what `Depends` does, and why a fresh repository per test removes the order dependency. Then: a provider function for the service, endpoints take it via `Depends`, and a `client` fixture in `tests/conftest.py` that uses `app.dependency_overrides` to give each test a new `InMemoryUserRepository`.
+4. Check: move `test_list_users_returns_empty_list` to the end of the file; it must still pass.
+5. PR with `Closes #18`; Claude checks before the learner merges.
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
