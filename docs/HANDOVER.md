@@ -11,17 +11,21 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2026-12-28 23:11
-- Week 2 done: Day 10 of 30 done; PR #50 merged (`d4e521c`), issue #19 closed. Day 11 (Week 3, MySQL) is next, after a review session.
-- Code now: router -> `UserService` -> `InMemoryUserRepository`, wired with `Depends` in `api/dependencies.py`; `POST /users` 201/409/422, `GET /users/{id}` 200/404/422, `GET /users`. `tests/conftest.py` `client` fixture gives each test a fresh repository. 50 tests pass; `ruff check .` and `mypy src tests` clean.
-- Week 2 decisions (PLAN.md Decision log, Dec 28): Week 3 keeps its scope; users update and delete (`PATCH` 200, `DELETE` 204) moved into Week 3.
+Last checkpoint: 2026-12-29 18:41
+- Day 11 of 30 done (Week 3): PR #52 merged (`34b46e5`), issue #20 closed. Day 12 (issue #21, SQLAlchemy models) is next.
+- App code unchanged: users API in three layers with `Depends`, in-memory storage; 50 tests pass; `ruff check .` and mypy clean.
+- MySQL 8.0.45 local: database `taskflow` (`utf8mb4`, `utf8mb4_0900_ai_ci`); user `taskflow_app`@`localhost` with SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES on `taskflow.*` only. Tables `users`, `projects`, `tasks` exist (empty), created from `db/schema.sql`. `db/setup.sql` recreates the database and user (run as root; placeholder password).
+- Claude's DB access: login path `taskflow` (user `taskflow_app`) via `mysql_config_editor`; run `"C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe" --login-path=taskflow taskflow` (not on PATH). Claude never sees or handles the password. `.env` holds `MYSQL_URL` with the real password (git-ignored; never read or print it).
+- Wrap-up branch `docs/day-11-wrap-up`: PLAN.md (Day 11 ticked, Day log), tracker row 11 DONE, this file.
 - Working agreement for Week 3: the learner attempts each step first; Claude writes code only after an attempt. PR link to Claude before merging. Run `git branch --show-current` before every commit.
 - Public docs (PLAN.md, tracker.csv, this file) record what was built and learned, not the learner's answers or how they went.
 
 ## 4. Next action
-1. Review session, no new code: the learner explains the users API through router, service and repository, the DI wiring and the test fixture, in their own words.
-2. Learner demo: start uvicorn and walk through `/docs` (201, 409, 200, 404, 422).
-3. Then Day 11 (issue #20): MySQL 8, `taskflow` database, app user (not root), DDL with foreign keys. Branch `feat/day-11-mysql-schema` from updated `main`.
+1. Day 12 (issue #21): from updated `main`, `git switch -c feat/day-12-sqlalchemy-models`.
+2. Concept first (issue why-question): why keep SQLAlchemy models separate from the domain dataclasses?
+3. Add `sqlalchemy` and a MySQL driver (`pymysql`, matching `mysql+pymysql://` in `.env.example`) to runtime dependencies; models with `Mapped` and `mapped_column` mirroring `db/schema.sql`; a session factory built from `Settings.mysql_url`; a smoke test that opens a session.
+4. Note: `db/schema.sql` is not re-runnable (plain `CREATE TABLE`); Alembic takes over table changes on Day 14.
+5. Still planned in Week 3: users update and delete (`PATCH` 200, `DELETE` 204), carried from Week 2.
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
