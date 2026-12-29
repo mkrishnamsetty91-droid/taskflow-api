@@ -1,5 +1,8 @@
 """API tests for the /users endpoint."""
 
+from typing import Any
+
+import pytest
 from fastapi.testclient import TestClient
 
 # Each test gets its own `client` (tests/conftest.py) backed by a fresh, empty
@@ -57,10 +60,59 @@ def test_get_user_returns_404_for_unknown_id(client: TestClient) -> None:
     assert response.json() == {"detail": "User 9999 not found"}
 
 
+def test_get_user_returns_422_for_non_integer_id(client: TestClient) -> None:
+    response = client.get("/users/abc")
+
+    # FastAPI rejects it from the `user_id: int` type hint; the body says where.
+    assert response.status_code == 422
+    error = response.json()["detail"][0]
+    assert error["loc"] == ["path", "user_id"]
+
+
 def test_create_user_returns_422_for_bad_email(client: TestClient) -> None:
     response = client.post("/users", json={"name": "Ana", "email": "not-an-email"})
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"email": "ana@example.com"},
+        {"name": "Ana"},
+        {"name": "Al", "email": "ana@example.com"},
+        {"name": "a" * 101, "email": "ana@example.com"},
+    ],
+    ids=[
+        "missing-name",
+        "missing-email",
+        "name-too-short",
+        "name-too-long",
+    ],
+)
+def test_create_user_returns_422_for_invalid_body(
+    client: TestClient, data: dict[str, Any]
+) -> None:
+    response = client.post("/users", json=data)
+    assert response.status_code == 422
+
+
+def test_list_users_returns_created_users(client: TestClient) -> None:
+    # Arrange: two users, one POST each
+    first = client.post("/users", json={"name": "John", "email": "john@example.com"})
+    second = client.post("/users", json={"name": "Emma", "email": "emma@example.com"})
+    assert first.status_code == 201
+    assert second.status_code == 201
+
+    # Act
+    response = client.get("/users")
+
+    # Assert
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 2
+    emails = [user["email"] for user in body]
+    assert emails == ["john@example.com", "emma@example.com"]
 
 
 # Deliberately last: it runs after tests that create users and still sees an
