@@ -38,6 +38,20 @@ def test_create_user_returns_409_for_duplicate_email(client: TestClient) -> None
     assert "detail" in response.json()
 
 
+def test_create_user_returns_409_for_duplicate_email_in_other_case(
+    client: TestClient,
+) -> None:
+    # Arrange: the first create succeeds
+    first = client.post("/users", json={"name": "Ana", "email": "ana@example.com"})
+    assert first.status_code == 201
+
+    # Act: the same email in upper case
+    response = client.post("/users", json={"name": "Ana", "email": "ANA@example.com"})
+
+    # Assert: emails are case-insensitive in both storages
+    assert response.status_code == 409
+
+
 def test_get_user_returns_200_for_existing_user(client: TestClient) -> None:
     # Arrange: create a user and remember the id the server gave it
     created = client.post("/users", json={"name": "Getter", "email": "get@example.com"})
