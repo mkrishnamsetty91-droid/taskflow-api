@@ -12,6 +12,8 @@ dependencies = [
     "uvicorn[standard]>=0.30",
     "pydantic-settings>=2.4",
     "pydantic[email]>=2.7",
+    "sqlalchemy>=2.0",
+    "pymysql[rsa]>=1.1",
 ]
 
 [project.optional-dependencies]
