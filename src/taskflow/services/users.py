@@ -1,7 +1,7 @@
 """Business rules for users. Knows nothing about HTTP."""
 
 from taskflow.domain import User
-from taskflow.repositories.memory.users import InMemoryUserRepository
+from taskflow.repositories.base import UserRepository
 
 
 class EmailAlreadyExists(Exception):
@@ -13,7 +13,7 @@ class UserNotFound(Exception):
 
 
 class UserService:
-    def __init__(self, repository: InMemoryUserRepository) -> None:
+    def __init__(self, repository: UserRepository) -> None:
         self.repository = repository
 
     def create_user(self, name: str, email: str) -> User:

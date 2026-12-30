@@ -30,8 +30,9 @@ class InMemoryUserRepository:
 
 
     def get_by_email(self, email: str) -> User | None:
+        # Case-insensitive, like MySQL's utf8mb4_0900_ai_ci collation on users.email
         for user in self._users.values():
-            if user.email == email:
+            if user.email.lower() == email.lower():
                 return user
         return None
 

@@ -4,17 +4,47 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from taskflow.api.dependencies import get_user_repository
+from taskflow.db.session import engine
 from taskflow.main import app
+from taskflow.repositories.base import UserRepository
 from taskflow.repositories.memory.users import InMemoryUserRepository
+from taskflow.repositories.sql.users import SqlUserRepository
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
-    """A TestClient whose app uses a fresh, empty user repository."""
-    # Setup: a new repository for this test only
-    repository = InMemoryUserRepository()
+def mysql_session() -> Iterator[Session]:
+    """A Session on real MySQL whose changes are all undone after the test.
+
+    The test runs inside one outer transaction. The repository's commit() only
+    releases a savepoint inside it (join_transaction_mode="create_savepoint"),
+    so nothing is really saved, and the rollback at the end leaves the tables
+    exactly as they were.
+    """
+    with engine.connect() as connection:
+        transaction = connection.begin()
+        session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        try:
+            yield session
+        finally:
+            session.close()
+            transaction.rollback()
+
+
+# Every test that uses `client` runs twice: test_x[memory] and test_x[mysql].
+@pytest.fixture(params=["memory", "mysql"], ids=["memory", "mysql"])
+def client(request: pytest.FixtureRequest) -> Iterator[TestClient]:
+    """A TestClient whose app uses a fresh, empty user repository (memory or MySQL)."""
+    repository: UserRepository
+
+    if request.param == "memory":
+        repository = InMemoryUserRepository()
+    else:
+        # asked for only in the mysql run, so memory runs never touch MySQL
+        repository = SqlUserRepository(request.getfixturevalue("mysql_session"))
+
     app.dependency_overrides[get_user_repository] = lambda: repository
 
     # The test runs here
