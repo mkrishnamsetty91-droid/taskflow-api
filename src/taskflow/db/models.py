@@ -1,4 +1,4 @@
-"""SQLAlchemy ORM models: Python classes that map to the MySQL tables in db/schema.sql.
+"""SQLAlchemy ORM models: Python classes that map to the MySQL tables (created by the Alembic migrations).
 
 These are separate from the domain dataclasses in taskflow/domain.py.
 The SQL repository (Day 13) converts between the two.
@@ -6,14 +6,26 @@ The SQL repository (Day 13) converts between the two.
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, func
+from sqlalchemy import DateTime, Enum, ForeignKey, MetaData, String, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from taskflow.domain import TaskStatus
 
+# Every constraint gets a predictable name, the same on every database, so later
+# migrations can refer to it (for example op.drop_constraint("fk_tasks_assignee_id_users")).
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
+
 
 class Base(DeclarativeBase):
     """Parent class for every ORM model; collects their table definitions."""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
 class UserModel(Base):

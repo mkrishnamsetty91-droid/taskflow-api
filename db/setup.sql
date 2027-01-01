@@ -2,7 +2,7 @@
 -- Run as root (for example in MySQL Workbench), once per machine.
 -- Replace change-me with a real password before running; never commit the real one.
 -- Safe to re-run: IF NOT EXISTS skips what already exists, and GRANT can be repeated.
--- Then create the tables by running db/schema.sql as taskflow_app.
+-- Then create the tables with: alembic upgrade head (runs as taskflow_app, from .env).
 
 CREATE DATABASE IF NOT EXISTS taskflow
     CHARACTER SET utf8mb4
