@@ -6,13 +6,19 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from taskflow.api.dependencies import get_project_repository, get_user_repository
+from taskflow.api.dependencies import (
+    get_project_repository,
+    get_task_repository,
+    get_user_repository,
+)
 from taskflow.db.session import engine
 from taskflow.main import app
-from taskflow.repositories.base import ProjectRepository, UserRepository
+from taskflow.repositories.base import ProjectRepository, TaskRepository, UserRepository
 from taskflow.repositories.memory.projects import InMemoryProjectRepository
+from taskflow.repositories.memory.tasks import InMemoryTaskRepository
 from taskflow.repositories.memory.users import InMemoryUserRepository
 from taskflow.repositories.sql.projects import SqlProjectRepository
+from taskflow.repositories.sql.tasks import SqlTaskRepository
 from taskflow.repositories.sql.users import SqlUserRepository
 
 
@@ -41,20 +47,24 @@ def client(request: pytest.FixtureRequest) -> Iterator[TestClient]:
     """A TestClient whose app uses fresh, empty repositories (all memory or all MySQL)."""
     users: UserRepository
     projects: ProjectRepository
+    tasks: TaskRepository
 
     if request.param == "memory":
         users = InMemoryUserRepository()
         projects = InMemoryProjectRepository()
+        tasks = InMemoryTaskRepository()
     else:
         # asked for only in the mysql run, so memory runs never touch MySQL;
-        # both repositories share one session, so both are rolled back together
+        # all repositories share one session, so all are rolled back together
         session = request.getfixturevalue("mysql_session")
         users = SqlUserRepository(session)
         projects = SqlProjectRepository(session)
+        tasks = SqlTaskRepository(session)
 
     # Swap every repository the app uses, always the same kind (memory or MySQL)
     app.dependency_overrides[get_user_repository] = lambda: users
     app.dependency_overrides[get_project_repository] = lambda: projects
+    app.dependency_overrides[get_task_repository] = lambda: tasks
 
     # The test runs here
     yield TestClient(app)
