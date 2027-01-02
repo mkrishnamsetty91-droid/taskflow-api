@@ -5,7 +5,6 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from pymongo import MongoClient
 from pymongo.database import Database
 from sqlalchemy.orm import Session
 
@@ -14,7 +13,7 @@ from taskflow.api.dependencies import (
     get_task_repository,
     get_user_repository,
 )
-from taskflow.config import Settings
+from taskflow.db.mongo import mongo_client
 from taskflow.db.session import engine
 from taskflow.main import app
 from taskflow.repositories.base import ProjectRepository, TaskRepository, UserRepository
@@ -53,15 +52,12 @@ MONGO_TEST_DB = "taskflow_test"
 @pytest.fixture
 def mongo_database() -> Iterator[Database[dict[str, Any]]]:
     """An empty Mongo database for one test, dropped afterwards."""
-    client: MongoClient[dict[str, Any]] = MongoClient(
-        Settings().mongo_url, tz_aware=True, serverSelectionTimeoutMS=3000
-    )
-    client.drop_database(MONGO_TEST_DB)  # start empty even if a run was interrupted
+    # the app's own client (same MONGO_URL), but a different database name
+    mongo_client.drop_database(MONGO_TEST_DB)  # start empty even if a run was interrupted
     try:
-        yield client[MONGO_TEST_DB]
+        yield mongo_client[MONGO_TEST_DB]
     finally:
-        client.drop_database(MONGO_TEST_DB)
-        client.close()
+        mongo_client.drop_database(MONGO_TEST_DB)
 
 
 # Every test that uses `client` runs twice: test_x[memory] and test_x[mysql].
