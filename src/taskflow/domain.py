@@ -37,9 +37,18 @@ class Task:
 
 @dataclass(frozen=True)
 class Comment:
-    id: int
+    id: str  # MongoDB ObjectId as text, e.g. "6b38719f517c673a7923a7a6"
     task_id: int
     author_id: int
     text: str
     created_at: datetime
 
+
+@dataclass(frozen=True)
+class Activity:
+    """One entry in a task's history, e.g. "task_created" or "comment_added"."""
+
+    id: str  # MongoDB ObjectId as text
+    task_id: int
+    action: str
+    created_at: datetime

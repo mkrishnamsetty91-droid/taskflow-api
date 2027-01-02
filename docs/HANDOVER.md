@@ -11,20 +11,19 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2027-01-01 23:31
-- Day 16 of 30 done (Week 4): PR #63 merged (`2282f45`), issue #25 closed. Day 17 (issue #26, Mongo repository for comments) is next.
-- API: users, projects, tasks (with `GET /tasks?status=`), three layers, stored in MySQL; schema by Alembic (`1d01bd28736b`). 90 tests pass (`[memory]`/`[mysql]`); `ruff check .` and mypy clean; 4 older test files still need `ruff format` (backlog).
-- MongoDB: Server 9.0 runs as the Windows service `MongoDB` on `mongodb://localhost:27017` (no auth). `mongosh` 2.14.4 at `C:\Users\mkris\AppData\Local\Programs\mongosh\mongosh.exe` (on the user PATH; PyCharm needed a restart to find it). Database `taskflow`, collection `comments` with 4 practice documents (`task_id`, `author_id`, `text`, optional `edited`). Shape in `docs/mongo-comments.md`. Another local database, `ecommerce_db`, belongs to the learner: do not touch it. From PowerShell 5.1, pass mongosh scripts with `--file` (inline `--eval` loses double quotes).
+Last checkpoint: 2027-01-01 23:46
+- The learner asked Claude (Jan 1) to complete Days 17, 18 and 19 as three stacked PRs for review; the learner reviews and merges them in order (17, then 18, then 19).
+- Day 17 of 30 done on `feat/day-17-mongo-repository` (issue #26): PyMongo comment and activity repositories + in-memory fakes; `Comment.id`/`Activity.id` are `str`; tests on `taskflow_test`; 102 tests pass; `ruff check .` and mypy clean.
+- API: users, projects, tasks (with `GET /tasks?status=`), three layers, stored in MySQL; schema by Alembic (`1d01bd28736b`). `client` fixture in `tests/conftest.py` runs API tests `[memory]`/`[mysql]`.
+- MongoDB: Server 9.0 as Windows service `MongoDB`, `mongodb://localhost:27017`, no auth. `mongosh` 2.14.4 at `C:\Users\mkris\AppData\Local\Programs\mongosh\mongosh.exe`. Database `taskflow` has 4 practice comments; tests use `taskflow_test` (dropped after each test). `ecommerce_db` belongs to the learner: never touch it. From PowerShell 5.1, pass mongosh scripts with `--file`.
 - MySQL 8.0.45 local: database `taskflow`, user `taskflow_app`. Claude's CLI access: login path `taskflow` via `"C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe" --login-path=taskflow taskflow`. Claude never sees the password; never read or print `.env`.
-- Wrap-up branch `docs/day-16-wrap-up`: PLAN.md (Day 16 ticked, Day log), tracker row 16 DONE, this file.
-- Working agreement: the learner attempts each step first. Explain in plain words, one idea at a time, no extras unless asked. PR link to Claude before merging (and use Claude's PR title). Run `git branch --show-current` before every commit.
+- Working agreement: the learner attempts each step first (except when they ask Claude to complete days, as for 17 to 19). Explain in plain words, one idea at a time. PR link to Claude before merging. Run `git branch --show-current` before every commit.
 - Public docs (PLAN.md, tracker.csv, this file) record what was built and learned, not the learner's answers or how they went.
 
 ## 4. Next action
-1. Day 17 (issue #26): from updated `main`, `git switch -c feat/day-17-mongo-repository`. Plain-words start: PyMongo is to MongoDB what SQLAlchemy is to MySQL.
-2. Add `pymongo` to runtime dependencies; a `CommentRepository` Protocol (same style as the SQL ones), an in-memory fake and a Mongo implementation using `Settings.mongo_url` and `mongo_db`; unit tests with the in-memory fake. Keep "activity" out unless time allows, and say so in the Day log.
-3. Remember: MongoDB has no foreign keys, so the service must check the task exists (later, when comments get an endpoint).
-4. Week 4 also holds users `PATCH` 200 and `DELETE` 204 (carried from Week 3).
+1. Day 18 (issue #27), stacked on Day 17: `Settings`-based connections for both databases (`db/mongo.py`), `.env.example` updated, readiness check that the app reaches both databases.
+2. Day 19 (issue #28), stacked on Day 18: `POST /tasks/{id}/comments` (201; 404 unknown task or author; 422 empty text), `GET /tasks/{id}/activity`; sync, not async (see Decision log).
+3. After the learner merges 17 to 19: walk through each day in plain words so the learner can explain it. Week 4 also holds users `PATCH` 200 and `DELETE` 204 (carried).
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.

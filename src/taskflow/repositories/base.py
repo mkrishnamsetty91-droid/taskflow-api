@@ -1,13 +1,13 @@
 """Repository interfaces: what the services need from storage, not how it is stored.
 
 Any class with these methods (same names, parameters and return types) counts as a
-UserRepository (or ProjectRepository, TaskRepository). It does not have to inherit from it: mypy checks the shape.
+UserRepository (or ProjectRepository, TaskRepository, ...). It does not have to inherit from it: mypy checks the shape.
 InMemoryUserRepository (memory/) and SqlUserRepository (sql/, Day 13) both fit.
 """
 
 from typing import Protocol
 
-from taskflow.domain import Project, Task, TaskStatus, User
+from taskflow.domain import Activity, Comment, Project, Task, TaskStatus, User
 
 
 class UserRepository(Protocol):
@@ -36,3 +36,17 @@ class TaskRepository(Protocol):
 
     # status=None means no filter: every task
     def list_all(self, status: TaskStatus | None = None) -> list[Task]: ...
+
+
+class CommentRepository(Protocol):
+    def add(self, task_id: int, author_id: int, text: str) -> Comment: ...
+
+    # oldest first; [] when the task has no comments
+    def list_for_task(self, task_id: int) -> list[Comment]: ...
+
+
+class ActivityRepository(Protocol):
+    def add(self, task_id: int, action: str) -> Activity: ...
+
+    # oldest first; [] when the task has no activity
+    def list_for_task(self, task_id: int) -> list[Activity]: ...
