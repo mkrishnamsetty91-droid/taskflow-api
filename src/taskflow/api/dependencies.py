@@ -11,8 +11,10 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from taskflow.db.session import SessionLocal
-from taskflow.repositories.base import UserRepository
+from taskflow.repositories.base import ProjectRepository, UserRepository
+from taskflow.repositories.sql.projects import SqlProjectRepository
 from taskflow.repositories.sql.users import SqlUserRepository
+from taskflow.services.projects import ProjectService
 from taskflow.services.users import UserService
 
 
@@ -34,3 +36,20 @@ def get_user_service(
     repository: Annotated[UserRepository, Depends(get_user_repository)],
 ) -> UserService:
     return UserService(repository)
+
+
+# ---- Projects: same pattern as users ----
+
+
+def get_project_repository(
+    session: Annotated[Session, Depends(get_session)],
+) -> ProjectRepository:
+    return SqlProjectRepository(session)
+
+
+def get_project_service(
+    projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    users: Annotated[UserRepository, Depends(get_user_repository)],
+) -> ProjectService:
+    # the service needs users to check that the owner exists
+    return ProjectService(projects, users)
