@@ -1,0 +1,51 @@
+# MongoDB: comments
+
+Database `taskflow`, collection `comments` (both created automatically by the first insert).
+Connection: `MONGO_URL` and `MONGO_DB` in `.env` (see `.env.example`).
+
+## Document shape
+One document = one comment on one task.
+
+```js
+{
+  _id: ObjectId('6b38719f517c673a7923a7a6'),  // made by MongoDB on insert
+  task_id: 1,                                  // the task in MySQL this comment belongs to
+  author_id: 1,                                // the user in MySQL who wrote it
+  text: "First comment",
+  edited: true                                 // optional: only on edited comments
+}
+```
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `_id` | ObjectId | yes (automatic) | MongoDB's id; like `id` with `AUTO_INCREMENT` in MySQL |
+| `task_id` | int | yes | points at `tasks.id` in MySQL; MongoDB does not check it exists |
+| `author_id` | int | yes | points at `users.id` in MySQL; MongoDB does not check it exists |
+| `text` | string | yes | the comment |
+| `edited` | bool | no | only present on comments that were changed |
+
+## Commands practised in mongosh
+
+```js
+use taskflow
+db.comments.insertOne({ task_id: 1, author_id: 1, text: "First comment" })
+db.comments.insertMany([ { ... }, { ... } ])
+db.comments.find({ task_id: 1 })
+db.comments.updateOne({ text: "Started on this" }, { $set: { text: "...", edited: true } })
+db.comments.countDocuments({ task_id: 2 })
+```
+
+## In my own words
+
+**1. What is the difference between a MySQL row and a MongoDB document?**
+
+MySQL stores data in the table format, whereas MongoDB stores data in documents, in JSON format. In MySQL every row has the same columns, while MongoDB documents can have different fields.
+
+**2. Why do comments go in MongoDB instead of MySQL?**
+
+Comments go in MongoDB because they are simple text notes that don't need foreign keys or joins, and each comment can have different fields (like edited) without changing a table.
+
+In short:
+- Simple: a comment is just text attached to a task.
+- Flexible: new fields can be added any time, with no ALTER TABLE and no migration.
+- No foreign keys: MongoDB won't check that task_id exists, so our code must do it.
