@@ -1,3 +1,5 @@
+-- REFERENCE ONLY: the tables are now created by Alembic (alembic upgrade head). Do not run this file.
+-- Kept until the end of the project; decide then whether to delete it.
 -- TaskFlow schema for MySQL 8 (database `taskflow`, utf8mb4).
 -- Run as the app user `taskflow_app`, not root.
 -- Order matters: a foreign key can only point at a table that already exists.
