@@ -11,20 +11,20 @@ TaskFlow is a task-management API (users, projects, tasks, comments) built as a 
 - Prefers to type the code. Wants explanations and reviews, not finished code.
 
 ## 3. Current state
-Last checkpoint: 2027-01-01 21:49
-- Day 15 of 30 done; Week 3 done. PR #61 merged (`6aa7664`), issue #24 closed (Part 1 was PR #60). Day 16 (issue #25, MongoDB in mongosh) is next: Week 4.
-- API: users (`POST`, `GET /{id}`, `GET`), projects (`POST` 201/404 owner/422, `GET /{id}`), tasks (`POST` 201/404 project/422, optional `status` default `todo`; `GET /tasks?status=` filter, 422 unknown status). Each resource: schema, `...Repository` Protocol in `repositories/base.py`, memory + SQL repositories, service with the related-row rule, router in `api/`, providers in `api/dependencies.py`.
-- Tests: 90 pass. `client` in `tests/conftest.py` swaps user, project and task storage together (`[memory]`/`[mysql]`, rolled back). `ruff check .` and mypy clean; 4 older test files still need `ruff format` (backlog).
-- Schema: Alembic, migration `1d01bd28736b` applied (`alembic current` = head). New change: edit models, `alembic revision --autogenerate -m "..."`, review, `alembic upgrade head`. `db/schema.sql` reference only.
+Last checkpoint: 2027-01-01 23:31
+- Day 16 of 30 done (Week 4): PR #63 merged (`2282f45`), issue #25 closed. Day 17 (issue #26, Mongo repository for comments) is next.
+- API: users, projects, tasks (with `GET /tasks?status=`), three layers, stored in MySQL; schema by Alembic (`1d01bd28736b`). 90 tests pass (`[memory]`/`[mysql]`); `ruff check .` and mypy clean; 4 older test files still need `ruff format` (backlog).
+- MongoDB: Server 9.0 runs as the Windows service `MongoDB` on `mongodb://localhost:27017` (no auth). `mongosh` 2.14.4 at `C:\Users\mkris\AppData\Local\Programs\mongosh\mongosh.exe` (on the user PATH; PyCharm needed a restart to find it). Database `taskflow`, collection `comments` with 4 practice documents (`task_id`, `author_id`, `text`, optional `edited`). Shape in `docs/mongo-comments.md`. Another local database, `ecommerce_db`, belongs to the learner: do not touch it. From PowerShell 5.1, pass mongosh scripts with `--file` (inline `--eval` loses double quotes).
 - MySQL 8.0.45 local: database `taskflow`, user `taskflow_app`. Claude's CLI access: login path `taskflow` via `"C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe" --login-path=taskflow taskflow`. Claude never sees the password; never read or print `.env`.
-- Wrap-up branch `docs/day-15-wrap-up`: PLAN.md (Day 15 ticked, Day log, Week 3 pace check, carry to Week 4), tracker row 15 DONE, this file.
+- Wrap-up branch `docs/day-16-wrap-up`: PLAN.md (Day 16 ticked, Day log), tracker row 16 DONE, this file.
 - Working agreement: the learner attempts each step first. Explain in plain words, one idea at a time, no extras unless asked. PR link to Claude before merging (and use Claude's PR title). Run `git branch --show-current` before every commit.
 - Public docs (PLAN.md, tracker.csv, this file) record what was built and learned, not the learner's answers or how they went.
 
 ## 4. Next action
-1. Day 16 (issue #25): from updated `main`, `git switch -c feat/day-16-mongo-shell`. Start with a plain-words explanation: what MongoDB is, how a document differs from a table row, and why comments go in Mongo.
-2. Check MongoDB is installed and running (and `mongosh`), create the `taskflow` database, insert and query a few comments; save document shape notes in the repo.
-3. Week 4 also holds users `PATCH` 200 and `DELETE` 204 (carried from Week 3).
+1. Day 17 (issue #26): from updated `main`, `git switch -c feat/day-17-mongo-repository`. Plain-words start: PyMongo is to MongoDB what SQLAlchemy is to MySQL.
+2. Add `pymongo` to runtime dependencies; a `CommentRepository` Protocol (same style as the SQL ones), an in-memory fake and a Mongo implementation using `Settings.mongo_url` and `mongo_db`; unit tests with the in-memory fake. Keep "activity" out unless time allows, and say so in the Day log.
+3. Remember: MongoDB has no foreign keys, so the service must check the task exists (later, when comments get an endpoint).
+4. Week 4 also holds users `PATCH` 200 and `DELETE` 204 (carried from Week 3).
 
 ## 5. How to work with the learner
 - Use the hint ladder: concept, outline, hint, review. Full solutions only after an attempt.
