@@ -42,6 +42,12 @@ One document = one event in a task's history.
 - Comment and activity ids are text (the ObjectId as a string); `created_at` is set in UTC by the app, cut to milliseconds (MongoDB's precision)
 - Tests use their own database, `taskflow_test`, dropped after each test
 
+## API (Day 19)
+- `POST /tasks/{task_id}/comments` with `{"author_id": 1, "text": "..."}`: 201; 404 unknown task or author; 422 empty or missing text
+- `GET /tasks/{task_id}/comments`: the task's comments, oldest first; 404 unknown task
+- `GET /tasks/{task_id}/activity`: `task_created` (when the task is made), then one `comment_added` per comment; 404 unknown task
+- The service checks in MySQL that the task and the author exist, because MongoDB has no foreign keys
+
 ## Commands practised in mongosh
 
 ```js

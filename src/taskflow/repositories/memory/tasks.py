@@ -26,6 +26,9 @@ class InMemoryTaskRepository:
         self._next_id += 1
         return task
 
+    def get(self, task_id: int) -> Task | None:
+        return self._tasks.get(task_id)  # dict.get gives None for a missing key
+
     def list_all(self, status: TaskStatus | None = None) -> list[Task]:
         # The filter. status=None means "no filter": return every task.
         tasks = list(self._tasks.values())

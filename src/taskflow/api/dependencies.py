@@ -13,10 +13,19 @@ from sqlalchemy.orm import Session
 
 from taskflow.db.mongo import get_database
 from taskflow.db.session import SessionLocal
-from taskflow.repositories.base import ProjectRepository, TaskRepository, UserRepository
+from taskflow.repositories.base import (
+    ActivityRepository,
+    CommentRepository,
+    ProjectRepository,
+    TaskRepository,
+    UserRepository,
+)
+from taskflow.repositories.mongo.activity import MongoActivityRepository
+from taskflow.repositories.mongo.comments import MongoCommentRepository
 from taskflow.repositories.sql.projects import SqlProjectRepository
 from taskflow.repositories.sql.tasks import SqlTaskRepository
 from taskflow.repositories.sql.users import SqlUserRepository
+from taskflow.services.comments import CommentService
 from taskflow.services.projects import ProjectService
 from taskflow.services.tasks import TaskService
 from taskflow.services.users import UserService
@@ -73,9 +82,35 @@ def get_task_repository(
     return SqlTaskRepository(session)
 
 
+# ---- Activity and comments: MongoDB ----
+
+
+def get_activity_repository(
+    database: Annotated[Database[dict[str, Any]], Depends(get_mongo_database)],
+) -> ActivityRepository:
+    return MongoActivityRepository(database)
+
+
+def get_comment_repository(
+    database: Annotated[Database[dict[str, Any]], Depends(get_mongo_database)],
+) -> CommentRepository:
+    return MongoCommentRepository(database)
+
+
 def get_task_service(
     tasks: Annotated[TaskRepository, Depends(get_task_repository)],
     projects: Annotated[ProjectRepository, Depends(get_project_repository)],
+    activity: Annotated[ActivityRepository, Depends(get_activity_repository)],
 ) -> TaskService:
-    # the service needs projects to check that the project exists
-    return TaskService(tasks, projects)
+    # projects: to check that the project exists; activity: to record "task_created"
+    return TaskService(tasks, projects, activity)
+
+
+def get_comment_service(
+    comments: Annotated[CommentRepository, Depends(get_comment_repository)],
+    activity: Annotated[ActivityRepository, Depends(get_activity_repository)],
+    tasks: Annotated[TaskRepository, Depends(get_task_repository)],
+    users: Annotated[UserRepository, Depends(get_user_repository)],
+) -> CommentService:
+    # tasks and users live in MySQL: the service checks they exist (MongoDB cannot)
+    return CommentService(comments, activity, tasks, users)
