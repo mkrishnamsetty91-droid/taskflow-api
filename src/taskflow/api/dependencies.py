@@ -5,11 +5,13 @@ Tests replace get_user_repository with an in-memory one (see tests/conftest.py).
 """
 
 from collections.abc import Iterator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends
+from pymongo.database import Database
 from sqlalchemy.orm import Session
 
+from taskflow.db.mongo import get_database
 from taskflow.db.session import SessionLocal
 from taskflow.repositories.base import ProjectRepository, TaskRepository, UserRepository
 from taskflow.repositories.sql.projects import SqlProjectRepository
@@ -24,6 +26,11 @@ def get_session() -> Iterator[Session]:
     """One Session per request, closed when the response is done."""
     with SessionLocal() as session:  # opens the session; closes it when the block ends
         yield session  # FastAPI runs the request here, then comes back to close
+
+
+def get_mongo_database() -> Database[dict[str, Any]]:
+    """The app's Mongo database. No yield: the client is shared and stays open."""
+    return get_database()
 
 
 def get_user_repository(

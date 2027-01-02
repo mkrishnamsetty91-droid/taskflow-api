@@ -63,3 +63,14 @@ def test_settings_raises_when_required_var_missing(
         Settings(_env_file=None)
 
 
+
+
+def test_env_var_overrides_default_mongo_db(
+    required_env: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Same code, different database: dev, CI and prod only change the environment.
+    monkeypatch.setenv("MONGO_DB", "taskflow_ci")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.mongo_db == "taskflow_ci"
