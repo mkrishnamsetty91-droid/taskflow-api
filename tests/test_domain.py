@@ -11,13 +11,13 @@ from taskflow.domain import Comment, Project, Task, TaskStatus, User
 
 def test_create_comment() -> None:
     comment = Comment(
-        id= 1,
+        id= "1",
         task_id=1,
         author_id= 1,
         text= "should be revised",
         created_at= datetime.now(UTC)
     )
-    assert comment.id == 1
+    assert comment.id == "1"
     assert comment.task_id == 1
 
 
@@ -138,7 +138,7 @@ def test_task_status_serializes_to_json_string() -> None:
         ),
         (
             Comment(
-                id=1,
+                id="1",
                 task_id=1,
                 author_id=1,
                 text="My first comment",

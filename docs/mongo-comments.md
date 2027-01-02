@@ -1,4 +1,4 @@
-# MongoDB: comments
+# MongoDB: comments and activity
 
 Database `taskflow`, collection `comments` (both created automatically by the first insert).
 Connection: `MONGO_URL` and `MONGO_DB` in `.env` (see `.env.example`).
@@ -23,6 +23,24 @@ One document = one comment on one task.
 | `author_id` | int | yes | points at `users.id` in MySQL; MongoDB does not check it exists |
 | `text` | string | yes | the comment |
 | `edited` | bool | no | only present on comments that were changed |
+
+## Activity (collection `activity`, Day 17)
+One document = one event in a task's history.
+
+```js
+{
+  _id: ObjectId('...'),
+  task_id: 5,
+  action: "task_created",      // or "comment_added"
+  created_at: ISODate('...')   // UTC
+}
+```
+
+## In Python (Day 17)
+- `repositories/base.py`: `CommentRepository` and `ActivityRepository` (Protocols, same style as the SQL ones)
+- `repositories/mongo/`: the PyMongo versions; `repositories/memory/`: in-memory fakes for fast tests
+- Comment and activity ids are text (the ObjectId as a string); `created_at` is set in UTC by the app, cut to milliseconds (MongoDB's precision)
+- Tests use their own database, `taskflow_test`, dropped after each test
 
 ## Commands practised in mongosh
 
