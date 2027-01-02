@@ -34,6 +34,9 @@ class TaskRepository(Protocol):
         self, project_id: int, title: str, status: TaskStatus = TaskStatus.TODO
     ) -> Task: ...
 
+    # None when there is no task with this id
+    def get(self, task_id: int) -> Task | None: ...
+
     # status=None means no filter: every task
     def list_all(self, status: TaskStatus | None = None) -> list[Task]: ...
 

@@ -39,6 +39,10 @@ class SqlTaskRepository:
         self.session.commit()  # INSERT + COMMIT; MySQL fills model.id
         return _to_domain(model)
 
+    def get(self, task_id: int) -> Task | None:
+        model = self.session.get(TaskModel, task_id)  # SELECT ... WHERE id = ?
+        return _to_domain(model) if model is not None else None
+
     def list_all(self, status: TaskStatus | None = None) -> list[Task]:
         # The query starts as "every task, oldest first"
         query = select(TaskModel).order_by(TaskModel.id)
